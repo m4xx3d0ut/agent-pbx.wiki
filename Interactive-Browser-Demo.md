@@ -12,6 +12,12 @@ GitHub, and Joplin fixtures, and a dedicated tmux server.
 The demo cannot attach to live Agents, Operators, credentials, repositories,
 Codex state, PBX state, or host tmux sockets.
 
+The seeded `platform-agent`, root Operator, and both Operator forks own distinct
+visitor-private tmux/Codex runtimes. The release-review Agent stays in durable
+report mode. This mixed topology demonstrates native Agent and Operator
+interaction alongside PBX report, plan, campaign, and topology state without
+exposing host tmux sessions or real Codex credentials.
+
 ## Local qualification
 
 Install the optional delivery dependency and run the nonmutating checks:
@@ -51,11 +57,16 @@ WebSocket upgrades for `/ws`. Run the container as an unprivileged user with a
 read-only root filesystem, temporary writable storage, resource and connection
 limits, bounded concurrency, and a short session lifetime.
 
+Origin validation limits browser embedding but is not authentication against a
+purpose-built WebSocket client. An Internet-facing deployment must therefore
+apply ingress admission and rate limits in addition to the in-process session
+cap and TTL.
+
 Do not mount a real home directory, Docker socket, SSH agent, Kubernetes
 configuration, Codex home, Agent PBX state, provider credential, or host tmux
 socket. Deny outbound network access except explicitly reviewed monitoring.
 Keep a complete static product page available when the demo is unhealthy.
 
 The full container, reverse-proxy, origin, test, and rollback procedure is in
-the repository's [browser demo guide](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/public-browser-demo.md) and
-[architecture decision](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/adr/0009-public-browser-demo.md).
+the repository's [browser demo guide](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/public-browser-demo.md) and
+[architecture decision](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/adr/0009-public-browser-demo.md).

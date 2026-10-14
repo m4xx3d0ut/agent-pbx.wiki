@@ -96,4 +96,4 @@ should use the shipped `agent-pbx` and `agent-pbx-tui` commands.
 Continue with [TUI and Keymap](TUI-and-Keymap) and
 [Runtime and tmux Operations](Runtime-and-Tmux-Operations). The full host,
 wheelhouse, migration, and rollback procedure is in
-[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/install-v2.md).
+[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/install-v2.md).

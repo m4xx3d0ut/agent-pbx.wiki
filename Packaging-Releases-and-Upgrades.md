@@ -89,6 +89,6 @@ pages. It follows the remote wiki's advertised `HEAD` branch by default, so a
 Gitea `main` wiki and a GitHub `master` wiki remain visible without a host-
 specific default. Package publication never publishes the wiki implicitly.
 
-See the complete [release procedure](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/releasing.md),
-[installation and rollback guide](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/install-v2.md), and
-[test qualification](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/testing.md).
+See the complete [release procedure](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/releasing.md),
+[installation and rollback guide](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/install-v2.md), and
+[test qualification](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/testing.md).

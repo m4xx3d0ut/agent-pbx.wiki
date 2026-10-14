@@ -35,6 +35,6 @@ and iteration while preserving the ownership of every managed runtime.
 - Failure diagnosis: [Troubleshooting and Recovery](Troubleshooting-and-Recovery)
 - Maintainer and upgrade flow: [Packaging, Releases, and Upgrades](Packaging-Releases-and-Upgrades)
 
-The repository [README](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/README.md), [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/architecture.md),
-and [architecture decisions](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/adr/README.md) remain the canonical concise
+The repository [README](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/README.md), [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/architecture.md),
+and [architecture decisions](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/adr/README.md) remain the canonical concise
 references. This wiki expands their operational guidance.

@@ -75,6 +75,6 @@ credential helper files must be private and excluded from Git. Diagnostics
 report states such as password required, decrypt failure, profile locked, and
 API recovery without printing secret values or ciphertext.
 
-See the repository [Joplin migration note](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/docs/migrations/v2-checkpoint-11-joplin.md)
-and the Joplin section of the [README](https://github.com/m4xx3d0ut/agent-pbx/blob/e26b8ce92426dd767a406b377e2edc484ff71bfb/README.md) for configuration keys
+See the repository [Joplin migration note](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/migrations/v2-checkpoint-11-joplin.md)
+and the Joplin section of the [README](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/README.md) for configuration keys
 and conflict semantics.
