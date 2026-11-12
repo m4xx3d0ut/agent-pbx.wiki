@@ -1,6 +1,6 @@
 # Interactive Browser Demo
 
-> **Applies to:** Agent PBX 2.2.x
+> **Applies to:** Agent PBX 2.3.x
 > **Last reviewed:** 2026-10-12
 
 The optional browser demo runs the real packaged Textual TUI while keeping the
@@ -68,5 +68,5 @@ socket. Deny outbound network access except explicitly reviewed monitoring.
 Keep a complete static product page available when the demo is unhealthy.
 
 The full container, reverse-proxy, origin, test, and rollback procedure is in
-the repository's [browser demo guide](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/public-browser-demo.md) and
-[architecture decision](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/adr/0009-public-browser-demo.md).
+the repository's [browser demo guide](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/public-browser-demo.md) and
+[architecture decision](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/adr/0009-public-browser-demo.md).

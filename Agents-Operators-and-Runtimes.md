@@ -1,6 +1,6 @@
 # Agents, Operators, and Runtimes
 
-> **Applies to:** Agent PBX 2.2.x
+> **Applies to:** Agent PBX 2.3.x
 > **Last reviewed:** 2026-10-10
 
 ## Agent lifecycle
@@ -27,9 +27,38 @@ review forks remain children of the root:
 - reusable context moves through reviewed knowledge links or handoffs;
 - new sibling projects require an approved PBX project-spawn request.
 
+### Linked-worktree edit forks
+
+Trusted edit forks can stage and commit in an approved linked Git worktree only
+after a launch-time topology preflight. The preflight binds the checkout's
+`.git` marker to its exact per-worktree admin directory in both directions,
+validates the common directory and object database, requires current-user
+ownership, rejects symlink or approved-root escape, and requires an attached
+branch in a dedicated ref namespace. Agent PBX then creates a launch-local
+Codex permission profile with four bounded writable roots:
+
+1. the active worktree's per-worktree Git admin directory;
+2. the common object database;
+3. the active branch's dedicated ref namespace;
+4. the matching branch-reflog namespace.
+
+The common `.git` directory, sibling worktree administration, hooks,
+configuration, and unrelated refs remain protected. Review/read-only forks are
+excluded before repository inspection. Standalone Git repositories and non-Git
+projects do not receive or need this additional profile.
+
 Acknowledging a root alert also clears the related non-review fork alert when
 both describe the same update. F8 moves to and clears one alert at a time so a
 queue of alerts remains reviewable.
+
+Executable Operator handoffs remain durable until they leave their pending
+state. The F8 approval center preflights and approves immutable IDs. A source
+Operator may instead use `Cancel selected` for handoffs that are still
+`proposed`, `approved`, or `pending_launch`. Agent PBX retains the record,
+stores the actor, reason, prior state, optional detail, and replacement IDs,
+and appends a cancellation event. `superseded` requires at least one valid
+replacement handoff owned by the same logical Operator. Cancellation fails
+closed after delivery, acknowledgement, or execution begins.
 
 ## Report and nohup modes
 
@@ -62,4 +91,4 @@ event bridge associates native child activity with the exact attached session.
 It shows lifecycle state, non-sensitive identifiers, and explicit structured
 role labels; it does not expose prompts, hidden reasoning, child filesystem
 paths, tool content, or roles inferred from paths. See the
-[subagent qualification record](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/acceptance/v2.1.2-subagent-activity.md).
+[subagent qualification record](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/acceptance/v2.1.2-subagent-activity.md).

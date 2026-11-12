@@ -1,6 +1,6 @@
 # Agent PBX
 
-> **Applies to:** Agent PBX 2.2.x
+> **Applies to:** Agent PBX 2.3.x
 > **Last reviewed:** 2026-10-12
 
 Agent PBX is a **runtime-grounded Agentic Engineering Control Plane**. It gives
@@ -29,12 +29,13 @@ and iteration while preserving the ownership of every managed runtime.
 - Native terminal and recovery access: [Runtime and tmux Operations](Runtime-and-Tmux-Operations)
 - Codex model and profile management: [Models, Profiles, and Codex](Models-Profiles-and-Codex)
 - Optional runtime truth: [WorkerBee Integration](WorkerBee-Integration)
+- Bounded multi-project execution: [Operator Authority and Workspace Sets](Operator-Authority-and-Workspace-Sets)
 - Scoped knowledge and response capture: [Joplin Notes](Joplin-Notes)
 - Isolated product tour: [Interactive Browser Demo](Interactive-Browser-Demo)
 - Network and client boundaries: [Security and Remote Access](Security-and-Remote-Access)
 - Failure diagnosis: [Troubleshooting and Recovery](Troubleshooting-and-Recovery)
 - Maintainer and upgrade flow: [Packaging, Releases, and Upgrades](Packaging-Releases-and-Upgrades)
 
-The repository [README](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/README.md), [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/architecture.md),
-and [architecture decisions](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/adr/README.md) remain the canonical concise
+The repository [README](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/README.md), [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/architecture.md),
+and [architecture decisions](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/adr/README.md) remain the canonical concise
 references. This wiki expands their operational guidance.

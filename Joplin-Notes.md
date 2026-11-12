@@ -1,6 +1,6 @@
 # Joplin Notes
 
-> **Applies to:** Agent PBX 2.2.x
+> **Applies to:** Agent PBX 2.3.x
 > **Last reviewed:** 2026-10-10
 
 Agent PBX provides project-scoped Joplin reading, editing, response capture,
@@ -67,6 +67,14 @@ reports write health separately from profile E2EE posture. `Validate` or
 `/joplin validate profile` runs the strict profile-wide check; `/joplin sync`
 remains a compatibility alias and still reports unresolved E2EE items.
 
+In managed-profile mode, queued and running sync jobs are explicit transition
+states. Agent PBX keeps Joplin configured, retains the note list and current
+reader content, and temporarily locks mutations while the dedicated Data API is
+stopped for CLI synchronization. A copied note is visible as soon as its local
+write succeeds. If its remote sync later fails, correct the remote service and
+use `/joplin retry write` to retry the selected Agent or Operator's latest
+failed targeted write without creating another note.
+
 ## Credential boundary
 
 Configure WebDAV and E2EE inside the dedicated Joplin profile. Agent PBX does
@@ -75,6 +83,6 @@ credential helper files must be private and excluded from Git. Diagnostics
 report states such as password required, decrypt failure, profile locked, and
 API recovery without printing secret values or ciphertext.
 
-See the repository [Joplin migration note](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/migrations/v2-checkpoint-11-joplin.md)
-and the Joplin section of the [README](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/README.md) for configuration keys
+See the repository [Joplin migration note](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/migrations/v2-checkpoint-11-joplin.md)
+and the Joplin section of the [README](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/README.md) for configuration keys
 and conflict semantics.

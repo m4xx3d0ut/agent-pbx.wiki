@@ -1,6 +1,6 @@
 # Getting Started
 
-> **Applies to:** Agent PBX 2.2.x
+> **Applies to:** Agent PBX 2.3.x
 > **Last reviewed:** 2026-10-10
 
 ## Host requirements
@@ -41,6 +41,21 @@ agent-pbx setup plan --project-root "$HOME/git"
 agent-pbx setup apply --project-root "$HOME/git"
 agent-pbx doctor
 ```
+
+If WorkerBee is installed, the optional `--workerbee-preset` configures
+backend-neutral workflow defaults. New users should begin with `standard-oss`.
+A trusted single-user engineering workstation can preview
+`trusted-platform-workbench`, which permits automatic movement only beneath the
+listed project roots and uses bounded safe-working-tree appliance snapshots:
+
+```bash
+agent-pbx setup plan \
+  --project-root "$HOME/git" \
+  --workerbee-preset trusted-platform-workbench
+```
+
+Presets do not switch a WorkerBee backend and do not grant build/deploy tools.
+Those remain separate, explicit controls in the WorkerBee tab.
 
 The clean-user default is a dedicated PBX runtime tmux server. It works whether
 or not the TUI itself is inside tmux. Use `outer_if_present` only when the
@@ -96,4 +111,4 @@ should use the shipped `agent-pbx` and `agent-pbx-tui` commands.
 Continue with [TUI and Keymap](TUI-and-Keymap) and
 [Runtime and tmux Operations](Runtime-and-Tmux-Operations). The full host,
 wheelhouse, migration, and rollback procedure is in
-[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/install-v2.md).
+[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/install-v2.md).

@@ -1,7 +1,7 @@
 # WorkerBee Integration
 
-> **Applies to:** Agent PBX 2.2.x
-> **Last reviewed:** 2026-10-13
+> **Applies to:** Agent PBX 2.3.x
+> **Last reviewed:** 2026-11-06
 
 WorkerBee is an optional runtime-truth plane. Agent PBX remains the authority
 for Agent/Operator identity, routing, lifecycle, policy, and audit. WorkerBee
@@ -40,25 +40,94 @@ visibility mismatch. Do not patch the WorkerBee server merely because a launch
 allowlist omitted `workerbee_v1_session_start`. Correct the policy or path
 mapping first.
 
+## Choose a workflow posture
+
+Agent PBX 2.3.0 keeps four runtime-authority axes independent:
+
+1. **Backend** selects OSS, platform-debug, or a future managed user appliance.
+2. **Source mode** selects `native-direct`, `snapshot-import`,
+   `trusted-direct-bind`, or `managed-clone` without changing the backend or
+   tool authority.
+3. **Access profile** selects `observe-local`, `review-readonly`,
+   `local-deploy`, or `trusted-workbench`. A local installation may label the
+   final profile `Rosie Workbench`; its durable identity remains
+   `trusted-workbench`.
+4. **Execution lane** selects the ordinary generation-bound gateway or the
+   separately authorized immutable controlled-run lane.
+
+Workspace mobility and snapshot-content policy remain independent constraints
+inside the selected source mode. Selecting any axis never silently changes
+another one. The committed public policy is `snapshot-import` source,
+`local-deploy` access, and the ordinary gateway lane. Backend selection is
+still explicit. Review forks always resolve to `review-readonly`, and
+`trusted-direct-bind` remains an explicit platform-debug administrator action,
+never a default.
+
+Host admission for that mode is disabled unless all of the following typed
+daemon settings are present together:
+
+- `AGENT_PBX_WORKERBEE_WORKSPACE_HELPER_BIN`;
+- `AGENT_PBX_WORKERBEE_TRUSTED_DIRECT_RECEIPT_ROOT`;
+- `AGENT_PBX_WORKERBEE_TRUSTED_DIRECT_APPROVED_ROOTS_JSON`;
+- `AGENT_PBX_WORKERBEE_TRUSTED_DIRECT_RUNTIME_PREFIX`; and
+- `AGENT_PBX_WORKERBEE_TRUSTED_DIRECT_ADMINISTRATOR_CEILING=true`.
+
+The default ceiling is false and the approved-root set is empty. Doctor and
+access-policy readback expose only configured/enabled booleans and the approved
+root count, never host paths or receipt content. A partially configured posture
+remains disabled and reports remediation. Changing these daemon settings takes
+effect only after a separately reviewed daemon restart; it does not alter the
+selected backend, source policy, access profile, or execution lane by itself.
+
+Old durable state is migrated additively rather than reinterpreted as a new
+public choice. An omitted pre-RC2 source mode keeps its legacy backend-equivalent
+behavior: OSS `direct_host` becomes `native-direct`, platform-debug
+`content_addressed_import` becomes `snapshot-import`, and a managed-appliance
+volume becomes `managed-clone`. Fresh policy readback continues to report the
+public `snapshot-import` preference until an explicit source-mode choice is
+stored.
+
+The setup assistant offers backend-neutral presets:
+
+| Preset | Intended use | Workspace | Appliance content |
+|---|---|---|---|
+| `standard-oss` | New local user or direct-host OSS | Pinned, approval | Tracked |
+| `personal-appliance` | Single-user appliance | Pinned, approval | Tracked |
+| `trusted-platform-workbench` | Trusted engineering workstation | Scoped roots, automatic | Safe working tree |
+| `high-assurance-platform` | Controlled or multiuser environment | Pinned, approval | Tracked; approved paths are the ceiling |
+
+```bash
+agent-pbx setup plan \
+  --project-root "$HOME/git" \
+  --workerbee-preset trusted-platform-workbench
+agent-pbx setup apply \
+  --project-root "$HOME/git" \
+  --workerbee-preset trusted-platform-workbench
+```
+
+The preview must be reviewed before apply. A preset never switches the active
+backend and never grants `local-deploy`. Use `Access` for explicit per-entity
+authority and restart/resume that Codex session at a safe turn boundary after a
+change. Administrators can make Access, Workspace, or Content read-only or hide
+them while the daemon continues to enforce the configured ceilings.
+
 ## Runtime domains and session binding
 
-Agent PBX separates three concepts that must not be conflated:
-
-1. **Access profile:** `observe-local`, `review-readonly`, or `local-deploy`.
-2. **Selected backend:** `oss`, `platform_debug`, or the deferred
-   `user_appliance` contract.
-3. **Workspace binding:** the exact source revision and path visible to that
-   backend.
+The selected backend, source mode, access profile, and execution lane are
+stored and read back separately. A workspace receipt then binds the exact
+source revision, backend generation, and path visible to that backend. A
+WorkerBee receipt supplies backend, source, mount, and helper evidence; it does
+not select or assert an Agent PBX access profile.
 
 Only one backend endpoint is selected at a time. Dormant state may remain in
 each backend's private domain, but Agent PBX does not run a second backend as a
 fallback or merge its project registry into the active backend.
 
-| Backend | Workspace strategy | Availability |
-|---|---|---|
-| `oss` | Direct, exact host Git root | Qualified |
-| `platform_debug` | Content-addressed snapshot in `/workspace/imports/<binding>` by default | Qualified |
-| `user_appliance` | Separate managed appliance volume | Reserved and unavailable until its image is qualified |
+| Backend | Legacy-equivalent source | Fresh supported sources | Availability |
+|---|---|---|---|
+| `oss` | `native-direct` | `native-direct` | Qualified |
+| `platform_debug` | `snapshot-import` | `snapshot-import`; explicit `trusted-direct-bind` after helper qualification | Snapshot qualified; direct bind activation held |
+| `user_appliance` | `managed-clone` | `managed-clone` | Reserved and unavailable until its image is qualified |
 
 At launch or resume, Agent PBX prepares a workspace receipt, issues a private
 gateway lease, and configures the Codex process to use that lease endpoint. The
@@ -121,11 +190,134 @@ from silently using an older appliance snapshot. Observe and review profiles
 remain fixed to their existing read-only snapshot, and OSS `direct_host`
 sessions continue to use the exact host checkout without snapshot staging.
 
-Source refresh does not authorize backend, generation, project, source-root,
-or access-profile changes. Those boundaries still require a reviewed Agent PBX
-restart or resume with a new lease.
+Source refresh does not authorize backend, generation, or access-profile
+changes. Source-root and WorkerBee project changes are governed separately by
+the daemon-owned workspace-mobility policy below.
+
+## Appliance content policy
+
+Appliance-backed sessions need a bounded rule for content that Git does not
+carry in the tracked tree. `Content` in the WorkerBee tab and
+`/workerbee content` expose that rule without exposing host secrets or changing
+the selected backend.
+
+| Policy | Snapshot behavior |
+|---|---|
+| `tracked` | Stage tracked repository and initialized submodule content only. |
+| `approved-paths` | Also stage explicit host-approved relative paths. |
+| `safe-working-tree` | Discover untracked and ignored files, exclude secret-sensitive names, links, special files, virtual environments, dependency caches, and oversized content, then stage the bounded remainder. |
+
+`safe-working-tree` is intended for a trusted single-user engineering
+workstation where generated site output, manifests, or other build inputs are
+part of routine work. It remains bounded by file-count, total-byte, per-file,
+source-root, and policy ceilings. High-assurance and multiuser installations
+should retain `tracked` or explicit `approved-paths`.
+
+The daemon owns the policy. Remote TUIs do not read local environment include
+lists, and Agent-provided paths cannot expand the daemon-approved selection.
+The legacy `AGENT_PBX_WORKERBEE_WORKSPACE_INCLUDES_JSON` allowlist remains a
+compatibility input and is merged under the same limits.
+
+```bash
+export AGENT_PBX_WORKERBEE_SNAPSHOT_CONTROL_MODE="read_only" # editable|read_only|hidden
+export AGENT_PBX_WORKERBEE_SNAPSHOT_POLICY_CEILING="approved-paths"
+export AGENT_PBX_WORKERBEE_SNAPSHOT_ROOT_CEILING_JSON='["/srv/engineering"]'
+export AGENT_PBX_WORKERBEE_SNAPSHOT_MAX_BYTES="$((256 * 1024 * 1024))"
+export AGENT_PBX_WORKERBEE_SNAPSHOT_MAX_FILES="20000"
+export AGENT_PBX_WORKERBEE_SNAPSHOT_MAX_FILE_BYTES="$((64 * 1024 * 1024))"
+```
+
+The `user_appliance` backend remains unavailable until its managed-volume
+contract is qualified. A configured platform-debug helper cannot accidentally
+turn that deferred backend into a generic staging attempt.
+
+## Workspace mobility and workbench policy
+
+Agent PBX separates tool authority from workspace placement. Moving an Agent
+or Operator to another approved checkout does not grant new WorkerBee tools.
+The public default is `pinned` plus `approval`; it preserves the historical
+single-checkout behavior until a controller deliberately changes policy.
+
+| Policy | Meaning |
+|---|---|
+| `pinned` | The current canonical Git root; subdirectories are permitted. |
+| `same-repository` | Any worktree whose Git common directory matches the current checkout. |
+| `scoped-workbench` | Any canonical Git checkout beneath one of the daemon-owned allowed roots. |
+
+Each policy has an independent request mode: `approval`, `automatic`, or
+`disabled`. Under approval, the first `workerbee_v1_session_start(cwd=...)`
+records a pending request and returns an actionable transition ID. A controller
+can review and apply it from `Workspace` in the WorkerBee tab, after which the
+Agent retries normally. Under automatic, an allowed request stages and binds
+in the same tool call. Disabled mode refuses target changes.
+
+Agent-supplied host paths never become appliance paths directly. The gateway
+resolves the requested directory, discovers its canonical Git root and Git
+common directory, calculates a root-relative `working_subpath`, applies owner,
+symlink, policy, and administrator-ceiling checks, then sends only the selected
+binding's runtime path to WorkerBee. A supplied project value is treated as a
+scenario label and converted to a deterministic project namespace.
+
+Every move records prior/new bindings, source/subpath, project namespace,
+policy, request mode, actor, status, and timestamps. The previous receipt is
+retained. Revert is allowed only when that transition still owns the active
+binding and the old root remains permitted by current administrator policy.
+Agent PBX never prunes these records as a side effect of binding.
+
+The WorkerBee tab and `/workerbee workspace` or `/workerbee policy` expose
+policy, preview, bind, pending approval, and revert controls. Environment
+posture remains authoritative:
+
+```bash
+export AGENT_PBX_WORKERBEE_WORKSPACE_CONTROL_MODE="editable"
+export AGENT_PBX_WORKERBEE_WORKSPACE_POLICY_CEILING="scoped-workbench"
+export AGENT_PBX_WORKERBEE_WORKSPACE_ROOT_CEILING_JSON='["/srv/engineering"]'
+export AGENT_PBX_WORKERBEE_WORKSPACE_REQUEST_MODE="approval"
+```
+
+`CONTROL_MODE` may be `editable`, `read_only`, or `hidden`. A root ceiling is
+a JSON list of existing directories. `REQUEST_MODE`, when set, overrides every
+stored global and per-entity value. The daemon enforces these settings even if
+a client hides or modifies its own TUI state.
 
 ## Tool policy
+
+### RC2 catalog contract
+
+Capability families expand through a fixed Agent PBX registry. The selected
+profile's required tools must all be advertised by the selected backend. A
+backend may add only reviewed backend-optional tools to the callable surface.
+Every other advertised name is quarantined: it is absent from `allowed_tools`
+and the effective surface, direct invocation is denied, catalog readback is
+non-nominal (`catalog_fully_reviewed=false`), and doctor reports remediation.
+Unknown extensions do not make a complete required profile callable beyond its
+reviewed surface, but they also do not make a platform-debug appliance unusable
+when the required profile remains complete.
+
+`tests/fixtures/workerbee_tool_catalogs_rc2.json` is the reviewed Agent PBX RC2
+contract fixture. It records the required OSS catalog and the reviewed
+platform-debug optional registry. OSS and private WorkerBee implementations
+must advertise every fixed required name used by the selected profile; any
+backend-only addition intended to become callable must match the reviewed
+optional registry. Live OSS/private catalog comparison is a separate
+post-review integration gate. It is not performed by source-only tests and does
+not authorize Agent PBX to inspect or mutate either WorkerBee repository.
+
+The trusted-direct adapter has a separate byte-exact source fixture at
+`tests/fixtures/workerbee_trusted_direct_bind_adapter_v2.json`. Agent PBX
+validates its 2,768-byte SHA-256 contract, exact verify/release field sets,
+canonical WorkerBee receipt identity, source/runtime/mount/private-group and
+helper evidence, protected-mask count/digest, expiry, and zero-residue cleanup.
+Only `verify-direct-bind` receives `--expires-at`; neither operation accepts an
+arbitrary command or `--json` extension. Live private-helper comparison is an
+activation gate and does not broaden the public source-mode default.
+
+The access-policy API exposes the selected backend, required tools, reviewed
+optional tools, and the quarantine policy. `agent-pbx doctor` probes the
+selected runtime catalog and reports requested, effective, missing, and
+quarantined tools. A missing required tool remains incompatible and includes
+remediation; quarantined additions remain unavailable even when the required
+surface is otherwise compatible.
 
 Direct Agents, root Operators, edit forks, and review forks can receive
 `workerbee_v1_capabilities` and `workerbee_v1_session_start` when available.
@@ -148,6 +340,19 @@ caller through the TUI re-emits the same narrow WorkerBee policy together with
 the caller's Agent PBX report policy, identity, token environment, Codex thread,
 cwd, and model profile. Unknown profile names fail closed. Removing the
 metadata value returns future restarts to the normal global-config behavior.
+
+Controllers can inspect or change this durable profile through `Access` in the
+WorkerBee tab or `/workerbee access`. `Inspect` stores `observe-local`; `Build +
+Deploy` stores `local-deploy`. The daemon can constrain or hide the control:
+
+```bash
+export AGENT_PBX_WORKERBEE_ACCESS_CONTROL_MODE="read_only" # editable|read_only|hidden
+export AGENT_PBX_WORKERBEE_ACCESS_PROFILE_CEILING="observe-local" # or local-deploy
+```
+
+The new profile takes effect only after an Agent PBX restart/resume of that
+entity. Agent PBX does not rewrite a running Codex process or mint broader tools
+inside the current lease.
 
 With a selected runtime, ordinary Agents and root/edit Operators receive
 `observe-local`, review forks receive `review-readonly`, and only entities with
@@ -189,3 +394,55 @@ The status helper and switch helper are separate contracts. Do not substitute
 a command named `precheck` unless its implementation is proven observational;
 the Agent PBX preview path intentionally calls only the switcher's true
 non-mutating `--dry-run` mode.
+
+## PBX-controlled validation runs
+
+A trusted root Operator may need one isolated runtime comparison that is wider
+than its interactive Codex sandbox but much narrower than a host shell. Agent
+PBX represents this as a durable `workerbee_controlled_run`; it does not add
+generic execution to `local-deploy`.
+
+The selected WorkerBee appliance must advertise all five narrow methods:
+
+```text
+workerbee_v1_controlled_run_preflight
+workerbee_v1_controlled_run_start
+workerbee_v1_controlled_run_status
+workerbee_v1_controlled_run_cancel
+workerbee_v1_controlled_run_receipt
+```
+
+The request binds the root Operator, owned edit fork, running campaign,
+workspace-set digest, WorkerBee backend instance, fingerprint, and generation, workspace
+binding, profile digest, immutable baseline/candidate commits, fixed recipe,
+and pinned tool-manifest digest. A review fork cannot request or approve a run.
+The appliance, rather than Agent PBX or Codex, owns the disposable standard
+workspace and runtime isolation.
+
+Committed defaults use `guided` mode. F8 opens a specialized exact-ID review,
+where the user can approve one run, issue a bounded campaign/profile lease, or
+reject it. `/workerbee run` opens the same review, `/workerbee run status`
+shows recent transitions, `/workerbee run cancel` opens active runs for safe
+cancellation, and `/workerbee run leases` reviews or revokes bounded campaign
+trust. Administrators may set the control to `read_only` or `hidden` without
+changing persisted run and receipt records.
+
+Profiles are private TOML files under
+`~/.config/agent-pbx/controlled-runs.d` by default. They must be regular files
+that are not writable by group or other users. The initial profile contract
+requires immutable committed-tree exports, disposable scratch, loopback TCP
+and pathname Unix sockets, denied DNS/non-loopback egress, no ambient
+credentials or host control sockets, pinned tools, explicit resource bounds,
+and mandatory cleanup. Agent PBX records success only after the appliance
+returns a cleanup-complete receipt with no residue.
+
+If the adapter loses contact after the run may have started, state becomes
+`recovery_required`; a replacement daemon may observe the existing appliance
+run and complete collection/cleanup, but it never starts the recipe again.
+Host fallback remains disabled unless both host policy and the exact private
+profile explicitly allow a separately approved fallback.
+
+An approved or executing controlled run reserves its exact WorkerBee backend
+identity. Backend switch preview, apply, and rollback are blocked until the run
+reaches a terminal state; this closes the approval-to-executor race without
+preventing an unapproved pending request from being rejected or canceled.

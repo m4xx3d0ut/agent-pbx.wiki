@@ -1,6 +1,6 @@
 # Concepts and Architecture
 
-> **Applies to:** Agent PBX 2.2.x
+> **Applies to:** Agent PBX 2.3.x
 > **Last reviewed:** 2026-10-10
 
 ## Durable ownership
@@ -54,5 +54,5 @@ nohup polling, Thread, HTTP refresh, and captured-terminal fallback remain
 compatibility features in 2.2.x. Removal requires measured parity, migration
 evidence, and published notice.
 
-See the maintained [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/architecture.md) and
-[architecture decision records](https://github.com/m4xx3d0ut/agent-pbx/blob/632e8963e2c431588704277cb6ec5e08863c88e4/docs/adr/README.md) for formal boundaries.
+See the maintained [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/architecture.md) and
+[architecture decision records](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/adr/README.md) for formal boundaries.
