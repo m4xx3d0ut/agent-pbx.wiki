@@ -1,7 +1,7 @@
 # Getting Started
 
-> **Applies to:** Agent PBX 2.3.x
-> **Last reviewed:** 2026-10-10
+> **Applies to:** Agent PBX 2.8.x
+> **Last reviewed:** 2026-12-10
 
 ## Host requirements
 
@@ -12,7 +12,8 @@ missing host tools but does not silently install operating-system packages.
 
 ## Install
 
-Use a virtual environment for a package-index installation:
+Use a virtual environment for a package-index installation. Pin
+`agent-pbx==2.8.0` when validating this release or preparing a rollback.
 
 ```bash
 python3 -m venv .venv
@@ -97,6 +98,9 @@ alias apbx='agent-pbx-tui'
 Keep that alias in private shell configuration. Documentation and automation
 should use the shipped `agent-pbx` and `agent-pbx-tui` commands.
 
+For a supervised workstation, use the separate tmux and foreground daemon
+services in [Workstation Services and Recovery](Workstation-Boot-and-Recovery).
+
 ## First checks
 
 1. Confirm `doctor` reports the intended daemon, Codex, tmux, model catalog,
@@ -111,4 +115,4 @@ should use the shipped `agent-pbx` and `agent-pbx-tui` commands.
 Continue with [TUI and Keymap](TUI-and-Keymap) and
 [Runtime and tmux Operations](Runtime-and-Tmux-Operations). The full host,
 wheelhouse, migration, and rollback procedure is in
-[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/install-v2.md).
+[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/install-v2.md).

@@ -1,7 +1,7 @@
 # Agent PBX
 
-> **Applies to:** Agent PBX 2.3.x
-> **Last reviewed:** 2026-10-12
+> **Applies to:** Agent PBX 2.8.x
+> **Last reviewed:** 2026-12-10
 
 Agent PBX is a **runtime-grounded Agentic Engineering Control Plane**. It gives
 an engineering operator one durable system for operating Agent and Operator
@@ -26,6 +26,8 @@ and iteration while preserving the ownership of every managed runtime.
 - Product and ownership model: [Concepts and Architecture](Concepts-and-Architecture)
 - Keyboard and interface use: [TUI and Keymap](TUI-and-Keymap)
 - Agent and Operator lifecycle: [Agents, Operators, and Runtimes](Agents-Operators-and-Runtimes)
+- Service startup and recovery on Linux and macOS: [Workstation Services and Recovery](Workstation-Boot-and-Recovery)
+- Delivery, campaign evidence, and DM scopes: [Caller and Operator delivery](Caller-and-Operator-delivery)
 - Native terminal and recovery access: [Runtime and tmux Operations](Runtime-and-Tmux-Operations)
 - Codex model and profile management: [Models, Profiles, and Codex](Models-Profiles-and-Codex)
 - Optional runtime truth: [WorkerBee Integration](WorkerBee-Integration)
@@ -36,6 +38,6 @@ and iteration while preserving the ownership of every managed runtime.
 - Failure diagnosis: [Troubleshooting and Recovery](Troubleshooting-and-Recovery)
 - Maintainer and upgrade flow: [Packaging, Releases, and Upgrades](Packaging-Releases-and-Upgrades)
 
-The repository [README](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/README.md), [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/architecture.md),
-and [architecture decisions](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/adr/README.md) remain the canonical concise
+The repository [README](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/README.md), [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/architecture.md),
+and [architecture decisions](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/adr/README.md) remain the canonical concise
 references. This wiki expands their operational guidance.

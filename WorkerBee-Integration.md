@@ -40,6 +40,203 @@ visibility mismatch. Do not patch the WorkerBee server merely because a launch
 allowlist omitted `workerbee_v1_session_start`. Correct the policy or path
 mapping first.
 
+## Durable selector cutover
+
+The daemon holds exclusive ownership of its private WorkerBee selector state.
+On first start, it imports an exact valid legacy selection, preserving the
+instance and generation. The original selection file remains as migration
+evidence. Subsequent selection and recovery use the transactional SQLite state.
+The existing application database schema stays at its current version.
+
+A global controller previews the change against the current generation and
+the adapter's artifact, effective configuration, route, and transport evidence.
+The daemon closes admission and drains catalog queries, tool calls, workspace
+and lease changes, and controlled runs before invoking the adapter. Successful
+publication advances the generation together with the journal entry. An exact
+no-op preserves it. A verified rollback advances it again, so older leases
+cannot regain access even if the endpoint and backend return to their prior
+values. An explicit session rebind is necessary before continued use.
+
+The legacy adapter can discover a backend and support existing bindings. An
+effectful cutover requires a separately qualified host adapter. Its verification
+must match the reviewed package or image, route, effective configuration, and
+transport. Application-level transport metadata is checked on the connection
+to the admitted endpoint. The qualified host adapter must also establish that
+the route reliably binds that endpoint to the intended backend instance.
+
+After an interruption, the controller either reopens the unchanged source
+after exact readback, resumes a read-only verification, or finalizes a verified
+publication without advancing it twice. Ambiguous adapter effects or orphaned
+operations keep admission closed for reconciliation. Local status remains
+readable. Preserve the journal and the active backend evidence for review.
+Deleting selector state or restoring the legacy selection file could reuse an
+old generation and would invalidate the lease isolation guarantee.
+
+### Opt in to the managed edge
+
+A daemon operator can supply one local JSON manifest with
+`--workerbee-managed-edge-config /absolute/path/to/edge.json` on
+`agent-pbx mcp serve`, `agent-pbx mcp start`, or `agent-pbx mcp restart`.
+The managed parent passes only the path to its child. The manifest and TLS
+private keys must belong to the daemon user with owner-only access. Use
+absolute canonical file references. The loader rejects symlinks, duplicate
+JSON keys, extra fields, invalid pins, and credential-store or inline secret
+options. It validates each pinned digest against the supplied public server
+certificate; live verification also checks the certificate and upstream on
+the authenticated connection. If the option is absent, the daemon uses the
+legacy adapter and holds an existing managed selection for recovery.
+
+The stock daemon accepts `AGENT_PBX_WORKERBEE_DEVELOPMENT_RESOURCES_ENABLED`
+alongside the managed edge. Registering a WorkerBee development-resource
+provider also requires a private adapter. Deployments that supply such an
+adapter use a separate daemon configuration and state root for managed-edge
+trials.
+
+The manifest schema is `agent-pbx.workerbee-managed-edge-config/v1`. Its
+top-level fields are `schema_version`, `oss`, `platform_debug`, optional
+`initial_backend` (default `oss`), optional `manage_default` (default `true`),
+and optional `projects`. Set `manage_default` to `false` to enroll projects
+while keeping the existing daemon default. See the
+[project route guide](WorkerBee-Project-Routes) for enrollment, switching,
+and native tool access. Each backend supplies the following fields.
+
+- `endpoint` as an explicit loopback IP HTTPS URL with a port and `/mcp` path.
+- `server_sha256` as a lowercase SHA-256 certificate pin, with absolute
+  `server_cert_file`, `ca_file`, `cert_file`, and `key_file` references. The
+  two server identities and client certificate/key pairs must be distinct.
+- `identity` with `backend`, `generation`, `posture`, and the lowercase
+  SHA-256 fields `handle_sha256`, `artifact_sha256`, `effective_config_sha256`,
+  `route_sha256`, and `runtime_sha256`. The edge derives those values from the
+  observed upstream. The configured generation describes the prepared peer.
+  Each admission also verifies the exact generation required by the daemon.
+
+Managed leases retain their requested profile and expose only the reviewed
+read tools the verified peer advertises at issuance and at use.
+`workerbee_v1_capabilities` takes an empty argument object.
+`workerbee_v1_project_status` accepts the lease's exact project, which the
+gateway supplies when omitted. Capability output identifies the narrowed
+surface and reports whether it covers the full requested profile. A tool that
+appears after issuance requires a new lease. Managed Session Start and Exec
+require the exact scoped OSS lease and owner witnesses. Interactive mutation,
+logs, direct-bind, and controlled-run dispatch remain gated in managed mode.
+Managed workspace stage and reviewed rollback use their separate typed effects.
+
+For a reviewed scoped OSS effects owner, `oss.scoped_oss_effects` enables
+admission of the owner's tested effects. To allow up to 60 seconds for
+Session Start, set `oss.oss_session_start_completion_ms` to `60000` and
+construct the pinned OSS responder with
+`ManagedEdge(..., oss_session_start_completion_ms=60000)`. Omitting the
+setting uses the 2,500 ms limit. The client and responder require matching
+limits for Session Start. The one-use proof still allows 15 seconds from
+issuance for dispatch. Once dispatched, the same absolute completion cutoff
+bounds the native call and its positive retirement evidence. The owner must
+still allow for retirement and teardown within its own deadlines. Exec has
+its own 60-second completion limit.
+
+Qualification for this configuration and read surface uses disposable mTLS
+endpoints and a contained upstream executor. Host endpoint, production
+effect, and actual OSS and Platform Debug release qualification remain held.
+
+### Adopt a committed legacy Platform Debug selection
+
+Opting in to the managed edge on a database with a committed legacy
+selection holds admission. The RC4 maintenance transaction covers exactly
+legacy Platform Debug generation 1 and the same physical Debug owner on the
+reviewed managed transport at generation 2.
+
+The entry point is in-process controller code through
+`WorkerBeeSwitchService.durable.adoption`. It requires the existing selector
+owner lock, a `ManagedAdoptionApproval` naming the controller and a unique
+24-character lowercase hex transaction ID, the full committed source row, an
+unexpired review window, and measured legacy and exact OSS/Debug peer pins.
+It adds no HTTP, MCP, CLI, or manifest command. The controller supplies a
+trusted `legacy_owner` context manager that independently measures the
+actual legacy route and physical Debug owner. Its fence must prevent route
+or owner replacement through publication while allowing authenticated peer
+readback. The measurements include the committed route fingerprint, physical
+process/start identity in the owner handle, artifact, effective config,
+runtime, and posture. The route itself can differ between transports. When
+the legacy adapter has a configured Debug posture, the observed posture
+must also match it during legacy preparation and cancellation.
+
+1. With the legacy selector owner running, the local controller calls
+   `prepare(approval, controller=..., legacy_owner=...)`. The existing
+   journal and gate record the exact g1 source and approval in the same
+   transaction that closes new admission. In-flight work drains before the
+   operation can become prepared. Uncertain work remains held.
+2. The owner hands off to managed startup on the same state database. The
+   owner calls `publish` with the exact prepared, still-valid approval and
+   the independent owner fence. Fresh authenticated reads verify both
+   reviewed peers. One compare-and-swap records managed g2 while admission
+   stays closed. A separate fresh managed Debug readback verifies the
+   published selection before admission reopens. The existing gateway
+   generation and fingerprint checks deny g1 leases before dispatch.
+   Existing bindings and receipts remain available for normal rebind.
+3. A pre-publication restart stays closed. To finish an interrupted drain,
+   the same controller resumes exact `prepare` in legacy mode. Before
+   publication it can also explicitly call
+   `cancel(transaction_id, controller=..., legacy_owner=...)` in legacy mode
+   after exact source readback and a clean drain, including after approval
+   expiry. A post-publication managed restart only re-verifies and finalizes
+   the exact g2 receipt. It never repeats publication. Missing or drifted
+   evidence leaves admission closed. Ordinary switch rollback cannot use an
+   adoption receipt.
+
+The isolated checkpoint supplies the owner fence and observations through
+synthetic fixtures. Real workstation provisioning still needs a reviewed
+controller binding to a trusted live owner observer and fence, including
+proof of Debug LAN custody and qualified OSS and Debug peers. The legacy
+selection schema does not store historical posture. The owner measurement
+and the legacy adapter policy provide the posture checks during maintenance.
+There is no supported production invocation until that owner integration
+is qualified.
+
+### Read selector evidence
+
+The WorkerBee view separates the committed backend, instance and generation
+from the last admitted probe. On a mismatch or a recovery hold, the daemon and
+Doctor present local selector evidence. Readback does not initialize selection,
+prepare a workspace, reconcile Agent binding metadata or issue a lease.
+An authorized workspace launch can bootstrap an unselected, ready backend
+through its existing daemon admission path.
+
+Configured targets are distinct from probed identities and qualified cutover
+previews. Scoped controllers can read their Agent's gateway and controlled-run
+generation evidence. Global controllers can review candidate details and their
+own switch transaction. A legacy binding with incomplete identity needs a
+reviewed rebind even if its generation number matches.
+
+After a client restart the journal can present the reviewed transaction and
+target. The original preview token is issued only in the preview response.
+Create a fresh preview if that token is unavailable. Rollback review uses the
+current publication's controller-owned transaction and exact selected
+generation. A held selector remains readable while its actions stay closed.
+
+### Provider-free qualification
+
+The selector integration test drives all six ordered transitions among OSS,
+platform-debug, and a synthetic user appliance through the Agent PBX daemon's
+controller API and mounted MCP gateway. It uses distinct in-process route and
+transport identities, disposable SQLite state, and synthetic workspace
+materializers. OSS uses a temporary checkout directly. The platform-debug
+fixture returns a snapshot receipt through the normal materializer parser. The
+managed-clone and console receipts exercise a synthetic appliance contract.
+The harness denies network access and never starts a backend image.
+
+Preview and apply accept the host-qualified `user_appliance` extension only
+through global controller authorization, an exact preview, explicit privileged
+confirmation, and the durable adapter's qualification and verification.
+The published target enum remains OSS and platform-debug. The shipped legacy
+adapter cannot perform effectful durable cutover. The standard user appliance,
+its real managed volumes, and its console require separate qualification.
+
+Qualification includes rollback generation changes, obsolete lease rejection,
+scope filtering, route or transport drift, competing controllers, admitted
+gateway and controlled-run work draining, and interrupted recovery. Application
+tests prove local readback while the gate is closed and reopening after exact
+verification. Production backend, appliance image, external route, and provider
+compatibility require separate evidence.
+
 ## Choose a workflow posture
 
 Agent PBX 2.3.0 keeps four runtime-authority axes independent:
@@ -49,9 +246,8 @@ Agent PBX 2.3.0 keeps four runtime-authority axes independent:
    `trusted-direct-bind`, or `managed-clone` without changing the backend or
    tool authority.
 3. **Access profile** selects `observe-local`, `review-readonly`,
-   `local-deploy`, or `trusted-workbench`. A local installation may label the
-   final profile `Rosie Workbench`; its durable identity remains
-   `trusted-workbench`.
+   `local-deploy`, or `trusted-workbench`. A local display label preserves the durable
+   profile ID `trusted-workbench`.
 4. **Execution lane** selects the ordinary generation-bound gateway or the
    separately authorized immutable controlled-run lane.
 
@@ -140,12 +336,18 @@ then fail with `WORKERBEE_BACKEND_REBIND_REQUIRED`; Agent PBX does not silently
 retarget the session. Restart or resume the affected Agent or Operator through
 the TUI at a safe turn boundary to create a fresh workspace and lease.
 
-For platform-debug, configure the materializer in private host configuration:
+For a stopped session with an unavailable provider, Agent PBX 2.8 adds
+`/resume without workerbee` on the dedicated runtime. Once the approved peer
+is ready, use `/workerbee rebind` at a safe turn boundary and verify the fresh
+scope and generation. See [Workstation Services and Recovery](Workstation-Boot-and-Recovery).
+
+For platform-debug, configure the materializer in private host configuration.
+Use paths and an appliance name supplied by your own Debug installation.
 
 ```bash
 export AGENT_PBX_WORKERBEE_WORKSPACE_HELPER_BIN="$(command -v agent-pbx-workerbee-workspace)"
-export AGENT_PBX_WORKERBEE_DEBUG_STAGE_PYTHON="/path/to/k1s-workerbee-private/.venv/bin/python"
-export AGENT_PBX_WORKERBEE_DEBUG_STAGE_SCRIPT="/path/to/k1s-workerbee-private/scripts/dev/stage_platform_debug_workspace.py"
+export AGENT_PBX_WORKERBEE_DEBUG_STAGE_PYTHON="/path/to/debug-stager/.venv/bin/python"
+export AGENT_PBX_WORKERBEE_DEBUG_STAGE_SCRIPT="/path/to/debug-stager/stage_workspace.py"
 export AGENT_PBX_WORKERBEE_DEBUG_CONTAINER="workerbee-mcp-debug"
 export AGENT_PBX_WORKERBEE_DEBUG_IMPORT_ROOT="/workspace/imports"
 ```
@@ -156,7 +358,7 @@ or untracked submodule files require a private, host-owned allowlist bound to
 the Agent ID and exact source checkout:
 
 ```bash
-export AGENT_PBX_WORKERBEE_WORKSPACE_INCLUDES_JSON='{"agent-id":{"source_root":"/absolute/project","include_paths":["business-site/product-pages/agent-pbx"]}}'
+export AGENT_PBX_WORKERBEE_WORKSPACE_INCLUDES_JSON='{"agent-id":{"source_root":"/absolute/project","include_paths":["docs/generated"]}}'
 ```
 
 Keep entries narrow. The controller rejects traversal, `.git`, malformed
@@ -349,6 +551,75 @@ Deploy` stores `local-deploy`. The daemon can constrain or hide the control:
 export AGENT_PBX_WORKERBEE_ACCESS_CONTROL_MODE="read_only" # editable|read_only|hidden
 export AGENT_PBX_WORKERBEE_ACCESS_PROFILE_CEILING="observe-local" # or local-deploy
 ```
+
+### Owner admission for caller OSS tools
+
+On an authenticated loopback deployment, set
+`AGENT_PBX_WORKERBEE_CALLER_ADMISSIONS_FILE` in the daemon environment to the
+absolute path of a mode `0600` owner-only JSON file. The option is disabled
+when the path is unset. An entry qualifies a registered `local-deploy` caller
+for the verified native OSS catalogue, including Exec where advertised. The
+daemon must have a `trusted-workbench` access ceiling. The caller must use a
+project-scoped OSS route with full native tools and a native-direct binding
+under the unconstrained scoped-workbench workspace policy.
+
+```json
+{
+  "version": 1,
+  "callers": {
+    "caller-id": {
+      "project_id": "00000000-0000-4000-8000-000000000001",
+      "project": "registered-project-name",
+      "work_root": "/absolute/canonical/project/worktree",
+      "workspace_policy_digest": "effective digest from the caller workspace policy"
+    }
+  }
+}
+```
+
+Use the caller's exact project route ID and workspace policy digest from the
+owner readback. Resume the caller at an idle boundary to issue the lease.
+Existing gateway and backend restrictions still apply, including separate
+administrator controls for higher-risk OSS tools. Removing or changing the
+entry revokes an elevated lease on its next use. Update the owner file
+atomically and use a fresh lease after a change.
+
+Root Operators have a separate, Operator-only launch default. Its committed
+value is `local-deploy`; a private host overlay may opt newly created root
+Operators into Trusted Workbench only when the independent WorkerBee ceiling
+and workspace policy permit it:
+
+```bash
+export AGENT_PBX_WORKERBEE_ACCESS_PROFILE_CEILING="trusted-workbench"
+export AGENT_PBX_OPERATOR_WORKERBEE_DEFAULT_PROFILE="trusted-workbench"
+```
+
+The daemon-resolved access posture is authoritative. A TUI reads that posture
+and the effective workspace-policy root-set digest before it writes a durable
+launch intent; a different TUI environment cannot elevate the selection.
+The posture reports requested default, effective default, and whether a
+narrower ceiling constrained it. Thus the implicit public `local-deploy`
+request becomes effective `observe-local` under an observe-only ceiling;
+an explicitly configured default above its ceiling is a configuration error.
+Precedence is: an explicit durable entity profile, then the daemon Operator
+default for a new root Operator. A new edit fork inherits its root Operator's
+effective profile. Caller Agents remain `local-deploy`, and review forks are
+always `review-readonly`. Trusted Workbench fails closed when the daemon
+ceiling, backend, generation, allowed-root-set digest, or binding evidence is
+missing, stale, constrained, or incompatible.
+
+This WorkerBee authority is independent from Codex filesystem authority and
+from Git staging, broker, approval, and commit receipts. Reusing the effective
+workspace-policy digest identifies only the WorkerBee project/root set; it
+does not grant Git authority.
+
+Changing the host default does not rewrite existing live records. Migrating an
+existing root/edit Operator requires a separate reviewed activation that
+updates only an exact ready, non-review mapping. Mappings in `stale`,
+`server_lost`, `missing`, `ambiguous`, or `transitioning` state are excluded.
+Rollback removes the private default (returning new Operators to
+`local-deploy`); existing explicit durable profiles remain unchanged until a
+separate reviewed metadata update.
 
 The new profile takes effect only after an Agent PBX restart/resume of that
 entity. Agent PBX does not rewrite a running Codex process or mint broader tools

@@ -68,5 +68,5 @@ socket. Deny outbound network access except explicitly reviewed monitoring.
 Keep a complete static product page available when the demo is unhealthy.
 
 The full container, reverse-proxy, origin, test, and rollback procedure is in
-the repository's [browser demo guide](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/public-browser-demo.md) and
-[architecture decision](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/adr/0009-public-browser-demo.md).
+the repository's [browser demo guide](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/public-browser-demo.md) and
+[architecture decision](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/adr/0009-public-browser-demo.md).

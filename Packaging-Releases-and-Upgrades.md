@@ -1,7 +1,7 @@
 # Packaging, Releases, and Upgrades
 
-> **Applies to:** Agent PBX 2.3.x
-> **Last reviewed:** 2026-10-10
+> **Applies to:** Agent PBX 2.8.x
+> **Last reviewed:** 2026-12-10
 
 Agent PBX publishes a Python wheel and source distribution through PyPI Trusted
 Publishing. GitHub Releases carry the checksummed Linux wheelhouse, installer,
@@ -58,6 +58,12 @@ evidence are preserved by the migration contract. Backup retention is a policy,
 not an automatic deletion grant: preview and explicitly confirm pruning after
 the reviewed retention period.
 
+If the daemon and tmux are supervised, keep the selected service manager in
+charge and preserve the managed socket during a daemon-only restart. Windows
+and panes survive only while the tmux server stays running. The public
+[workstation service templates](Workstation-Boot-and-Recovery) describe
+ordering and socket setup.
+
 ## Documentation and wiki release
 
 The repository README is the package-index long description, so it uses
@@ -89,6 +95,6 @@ pages. It follows the remote wiki's advertised `HEAD` branch by default, so a
 Gitea `main` wiki and a GitHub `master` wiki remain visible without a host-
 specific default. Package publication never publishes the wiki implicitly.
 
-See the complete [release procedure](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/releasing.md),
-[installation and rollback guide](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/install-v2.md), and
-[test qualification](https://github.com/m4xx3d0ut/agent-pbx/blob/dcb7d632e66cd22ef4b53718d92871d5f31282e9/docs/testing.md).
+See the complete [release procedure](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/releasing.md),
+[installation and rollback guide](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/install-v2.md), and
+[test qualification](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/testing.md).
