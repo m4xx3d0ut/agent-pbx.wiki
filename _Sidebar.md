@@ -17,3 +17,4 @@
 - [Packaging Releases and Upgrades](Packaging-Releases-and-Upgrades)
 - [Interactive Browser Demo](Interactive-Browser-Demo)
 - [Operator Authority and Workspace Sets](Operator-Authority-and-Workspace-Sets)
+- [Plugins and Themes](Plugins-and-Themes)

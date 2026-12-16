@@ -1,7 +1,7 @@
 # Getting Started
 
-> **Applies to:** Agent PBX 2.8.x
-> **Last reviewed:** 2026-12-10
+> **Applies to:** Agent PBX 2.9.x
+> **Last reviewed:** 2026-12-16
 
 ## Host requirements
 
@@ -13,7 +13,8 @@ missing host tools but does not silently install operating-system packages.
 ## Install
 
 Use a virtual environment for a package-index installation. Pin
-`agent-pbx==2.8.0` when validating this release or preparing a rollback.
+`agent-pbx==2.9.0` when validating this release and prepare a verified backup
+of the previous installation before upgrading.
 
 ```bash
 python3 -m venv .venv
@@ -115,4 +116,4 @@ services in [Workstation Services and Recovery](Workstation-Boot-and-Recovery).
 Continue with [TUI and Keymap](TUI-and-Keymap) and
 [Runtime and tmux Operations](Runtime-and-Tmux-Operations). The full host,
 wheelhouse, migration, and rollback procedure is in
-[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/install-v2.md).
+[the v2 installation guide](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.9.1/docs/install-v2.md).

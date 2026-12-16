@@ -110,4 +110,4 @@ event bridge associates native child activity with the exact attached session.
 It shows lifecycle state, non-sensitive identifiers, and explicit structured
 role labels; it does not expose prompts, hidden reasoning, child filesystem
 paths, tool content, or roles inferred from paths. See the
-[subagent qualification record](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/acceptance/v2.1.2-subagent-activity.md).
+[subagent qualification record](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.9.1/docs/acceptance/v2.1.2-subagent-activity.md).

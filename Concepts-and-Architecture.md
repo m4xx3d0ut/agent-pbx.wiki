@@ -54,5 +54,5 @@ nohup polling, Thread, HTTP refresh, and captured-terminal fallback remain
 compatibility features in 2.2.x. Removal requires measured parity, migration
 evidence, and published notice.
 
-See the maintained [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/architecture.md) and
-[architecture decision records](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.8.0/docs/adr/README.md) for formal boundaries.
+See the maintained [architecture overview](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.9.1/docs/architecture.md) and
+[architecture decision records](https://github.com/m4xx3d0ut/agent-pbx/blob/v2.9.1/docs/adr/README.md) for formal boundaries.
